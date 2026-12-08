@@ -5,7 +5,31 @@ const song = byId('song');
 const message = byId('message');
 const songs = [
   {name:'小星星', beat:480, melody:[60,60,67,67,69,69,67,0,65,65,64,64,62,62,60,0,67,67,65,65,64,64,62,0,67,67,65,65,64,64,62,0,60,60,67,67,69,69,67,0,65,65,64,64,62,62,60]},
-  {name:'雙八度練習', beat:420, melody:[60,62,64,65,67,69,71,72,74,76,77,79,81,83,84,0,84,83,81,79,77,76,74,72,70,68,66,65,63,61,60]}
+  {name:'雙八度練習', beat:420, melody:[60,62,64,65,67,69,71,72,74,76,77,79,81,83,84,0,84,83,81,79,77,76,74,72,70,68,66,65,63,61,60]},
+  {
+    name: '小花貓',
+    // Simplified single-note chart, estimated from the supplied clip around 0:54.
+    notes: [
+      [0, 67], [400, 70], [1200, 65], [1600, 67], [2000, 70], [2400, 67],
+      [2800, 63], [3400, 65], [3800, 67], [5000, 63], [5600, 60],
+      [6000, 63], [6800, 67], [7200, 63], [9000, 70], [10200, 67], [10600, 70]
+    ]
+  },
+  {
+    name: '爆米花',
+    // Simplified single-note chart, estimated from the supplied clip around 0:41.
+    notes: [
+      [0, 67], [400, 66], [1200, 67], [2000, 67], [3400, 70],
+      [4800, 71], [5400, 64], [6200, 72], [6800, 66], [7600, 74],
+      [8000, 76], [8400, 66], [9600, 71], [10000, 67], [12000, 66]
+    ]
+  },
+  {
+    name: '卡農',
+    // Pachelbel's Canon in D, opening violin line moved into the keyboard range.
+    beat: 660,
+    melody: [78, 76, 74, 73, 71, 69, 71, 73, 74, 73, 71, 69, 67, 66, 67, 64, 66]
+  }
 ];
 const solfege = ['Do','Re','Mi','Fa','Sol','La','Si'];
 const keys = new Map();
@@ -151,8 +175,10 @@ function setMode(mode) {
 }
 function start() {
   stop();
-  const {melody, beat} = songs[song.value];
-  const notes = melody.flatMap((midi, index) => midi ? [{midi, time:travel + beat * index}] : []);
+  const {melody, beat, notes: chart} = songs[song.value];
+  const notes = chart
+    ? chart.map(([offset, midi]) => ({midi, time: travel + offset}))
+    : melody.flatMap((midi, index) => midi ? [{midi, time:travel + beat * index}] : []);
   game = {notes, start:performance.now(), end:notes.at(-1).time + timing + 30, points:0, combo:0, hits:0};
   byId('start').textContent = '重新開始';
   message.textContent = '';
